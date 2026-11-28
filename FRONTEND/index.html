@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Vidarbha Crop Price Prediction</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="language-toggle-container">
+        <span id="lang-label">English</span>
+        <label class="switch">
+            <input type="checkbox" id="language-toggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1 data-i18n="title"><i class="fas fa-seedling"></i> Vidarbha Crop Price Prediction</h1>
+            <p data-i18n="subtitle">Crop price prediction system for Vidarbha region farmers</p>
+        </header>
+
+        <main>
+            <!-- Search Section -->
+            <section class="search-section">
+                <div class="search-container">
+                    
+                    <!-- Crop Selection -->
+                    <select id="crop-select" data-i18n="select_crop">
+                        <option value="" disabled selected data-i18n="select_crop">Select a crop</option>
+                        <option value="Rice">Rice</option>
+                        <option value="Wheat">Wheat</option>
+                        <option value="Corn">Corn</option>
+                        <option value="Sugarcane">Sugarcane</option>
+                        <option value="Cotton">Cotton</option>
+                        <option value="Soybean">Soybean</option>
+                    </select>
+
+                    <!-- District Selection (Vidarbha Only) -->
+                    <select id="district-select" data-i18n="select_district">
+                        <option value="" disabled selected data-i18n="select_district">Select a Vidarbha district</option>
+                        <option value="Nagpur">Nagpur</option>
+                        <option value="Amravati">Amravati</option>
+                        <option value="Wardha">Wardha</option>
+                        <option value="Akola">Akola</option>
+                        <option value="Yavatmal">Yavatmal</option>
+                        <option value="Buldhana">Buldhana</option>
+                        <option value="Chandrapur">Chandrapur</option>
+                        <option value="Gadchiroli">Gadchiroli</option>
+                        <option value="Washim">Washim</option>
+                        <option value="Bhandara">Bhandara</option>
+                        <option value="Gondia">Gondia</option>
+                    </select>
+
+                    <button id="predict-btn" data-i18n="predict_btn">Predict Price</button>
+                </div>
+
+                <p class="note" data-i18n="note">
+                    ⚠️ This system currently supports crop price prediction only for Vidarbha region districts.
+                </p>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section hidden" id="results-section">
+                <div class="results-container">
+                    <h2 data-i18n="results_title">Price Prediction Results</h2>
+
+                    <div class="prediction-card">
+                        <div class="prediction-header">
+                            <span id="crop-name">Crop</span> - 
+                            <span id="district-name">District</span>
+                        </div>
+
+                        <div class="prediction-body">
+                            <div class="price-container">
+                                <div class="current-price">
+                                    <h3 data-i18n="current_price">Current Price</h3>
+                                    <p id="current-price">₹0.00</p>
+                                    <span class="per-unit" data-i18n="per_unit">per quintal</span>
+                                </div>
+
+                                <div class="predicted-price">
+                                    <h3 data-i18n="predicted_price">Predicted Price</h3>
+                                    <p id="predicted-price">₹0.00</p>
+                                    <span class="per-unit" data-i18n="per_unit">per quintal</span>
+                                </div>
+                            </div>
+
+                            <div class="price-trend">
+                                <h3 data-i18n="price_trend">Price Trend</h3>
+                                <div class="trend-indicator">
+                                    <span id="trend-icon"><i class="fas fa-arrow-up"></i></span>
+                                    <span id="trend-percentage">0%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="smart-recommendation">
+                            <h3 data-i18n="recommendation_label">Smart Recommendation</h3>
+                            <p id="recommendation-text">--</p>
+                        </div>
+
+                        <div class="prediction-footer">
+                            <p><span data-i18n="last_updated">Last updated</span>: <span id="last-updated" data-i18n="just_now">Just now</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Trend Graph Section -->
+                    <div class="graph-container">
+                        <h3 data-i18n="graph_title">Predicted Crop Price Trend</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+
+                    <!-- Live Mandi Prices Section -->
+                    <div class="mandi-section">
+                        <h3 data-i18n="mandi_title">Live Mandi Prices</h3>
+                        <div class="table-responsive">
+                            <table id="mandi-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="th_crop">Crop</th>
+                                        <th data-i18n="th_mandi">Market (Mandi)</th>
+                                        <th data-i18n="th_min">Min Price</th>
+                                        <th data-i18n="th_max">Max Price</th>
+                                        <th data-i18n="th_modal">Modal Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mandi-body">
+                                    <!-- Mandi data will be injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <p id="mandi-error" class="error-text hidden" data-i18n="mandi_error">Live mandi data currently unavailable.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Market Insights -->
+            <section class="market-insights">
+                <h2 data-i18n="market_insights">Market Insights</h2>
+                <div class="insights-container">
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h3 data-i18n="price_trends_title">Price Trends</h3>
+                            <p data-i18n="price_trends_desc">Analyze historical price trends and seasonal patterns in Vidarbha.</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-cloud-sun-rain"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h3 data-i18n="weather_impact_title">Weather Impact</h3>
+                            <p data-i18n="weather_impact_desc">Understand how rainfall and climate affect crop prices in Vidarbha.</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <div class="insight-icon">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <div class="insight-content">
+                            <h3 data-i18n="supply_demand_title">Supply & Demand</h3>
+                            <p data-i18n="supply_demand_desc">Get insights into regional supply and demand factors.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p data-i18n="footer_rights">&copy; 2026 Vidarbha FarmPrice Forecast. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#" data-i18n="about">About</a>
+                <a href="#" data-i18n="contact">Contact</a>
+                <a href="#" data-i18n="privacy">Privacy Policy</a>
+                <a href="#" data-i18n="terms">Terms of Service</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- V-Bot Chatbot -->
+    <div class="chatbot-container" id="chatbot-container">
+        <div class="chat-bubble" id="chat-bubble">
+            <i class="fas fa-robot"></i>
+        </div>
+        <div class="chat-window hidden" id="chat-window">
+            <div class="chat-header">
+                <h3 data-i18n="vbot_name">V-Bot</h3>
+                <span class="close-chat" id="close-chat">&times;</span>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot-message" data-i18n="vbot_welcome">Hello! I am V-Bot. How can I help you today?</div>
+            </div>
+            <div class="chat-options" id="chat-options">
+                <button class="option-btn" data-option="trend" data-i18n="vbot_option_trend">Check crop price trend</button>
+                <button class="option-btn" data-option="sell" data-i18n="vbot_option_sell">When should I sell my crop?</button>
+                <button class="option-btn" data-option="best" data-i18n="vbot_option_best">Best crop for profit</button>
+                <button class="option-btn" data-option="weather" data-i18n="vbot_option_weather">Weather impact on crops</button>
+                <button class="option-btn" data-option="mandi" data-i18n="vbot_option_mandi">Check live mandi prices</button>
+            </div>
+            <div class="chat-input-container">
+                <button class="voice-btn" id="voice-btn">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <input type="text" id="chat-input" placeholder="Type your question..." data-i18n="vbot_placeholder">
+                <button class="send-btn" id="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="language_toggle.js"></script>
+    <script src="chatbot.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
